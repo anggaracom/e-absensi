@@ -1,0 +1,225 @@
+:root {
+    --g: #1b5e3b;
+    --bg: #f3f5f4
+}
+
+body {
+    background: var(--bg)
+}
+
+.navbar {
+    background: var(--g)
+}
+
+.btn-g {
+    background: var(--g);
+    color: #fff
+}
+
+.btn-g:hover {
+    background: #144a2e;
+    color: #fff
+}
+
+.card {
+    border: 0;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .08)
+}
+
+.stat {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--g)
+}
+
+/* ---------- Responsive & komponen baru ---------- */
+body {
+    min-height: 100vh;
+    min-height: 100dvh
+}
+
+img,
+video {
+    max-width: 100%
+}
+
+.navbar .nav-link {
+    color: rgba(255, 255, 255, .85);
+    border-radius: 8px;
+    padding: .5rem .8rem
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    background: rgba(255, 255, 255, .15);
+    color: #fff
+}
+
+.navbar-brand {
+    font-size: 1.05rem
+}
+
+@media(max-width:767.98px) {
+    .navbar .navbar-nav {
+        padding: .5rem 0
+    }
+
+    .navbar .nav-link {
+        padding: .7rem .9rem
+    }
+}
+
+/* Login */
+.login-wrap {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: linear-gradient(135deg, #0f3d26 0%, var(--g) 55%, #2e8b57 100%)
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 2rem 1.75rem;
+    border-radius: 18px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, .25)
+}
+
+.login-logo {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: var(--g);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    margin: 0 auto 12px
+}
+
+.login-card .form-control {
+    padding: .7rem .85rem;
+    font-size: 1rem
+}
+
+.login-card .btn {
+    padding: .75rem;
+    font-weight: 600
+}
+
+@media(max-width:400px) {
+    .login-card {
+        padding: 1.5rem 1.15rem
+    }
+}
+
+/* Statistik dashboard */
+.stat-card {
+    border-left: 4px solid var(--g)
+}
+
+.stat-card.warn {
+    border-left-color: #f0ad00
+}
+
+.stat-card.warn .stat {
+    color: #b98200
+}
+
+.stat-card.bad {
+    border-left-color: #dc3545
+}
+
+.stat-card.bad .stat {
+    color: #dc3545
+}
+
+.stat-card.info {
+    border-left-color: #0d6efd
+}
+
+.stat-card.info .stat {
+    color: #0d6efd
+}
+
+@media(max-width:575.98px) {
+    .stat {
+        font-size: 1.6rem
+    }
+
+    .stat-card {
+        padding: .75rem !important
+    }
+}
+
+/* Tabel -> kartu di layar kecil */
+.badge-st {
+    font-size: .8rem;
+    font-weight: 600;
+    padding: .4em .7em;
+    border-radius: 20px
+}
+
+@media(max-width:767.98px) {
+    .rtable thead {
+        display: none
+    }
+
+    .rtable,
+    .rtable tbody,
+    .rtable tr,
+    .rtable td {
+        display: block;
+        width: 100%
+    }
+
+    .rtable tr {
+        border: 1px solid #e2e6e4;
+        border-radius: 12px;
+        padding: .6rem .85rem;
+        margin-bottom: .7rem;
+        background: #fff
+    }
+
+    .rtable td {
+        border: 0 !important;
+        padding: .2rem 0 !important;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: right
+    }
+
+    .rtable td::before {
+        content: attr(data-l);
+        font-weight: 600;
+        color: #6c757d;
+        text-align: left;
+        flex: 0 0 auto
+    }
+
+    .rtable td.nm {
+        font-size: 1.05rem;
+        font-weight: 700;
+        justify-content: flex-start;
+        text-align: left
+    }
+
+    .rtable td.nm::before {
+        display: none
+    }
+
+    .rtable td[colspan] {
+        display: block;
+        text-align: center
+    }
+
+    .rtable td[colspan]::before {
+        display: none
+    }
+}

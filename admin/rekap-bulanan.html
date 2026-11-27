@@ -1,0 +1,118 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7a3df0"><title>Absensi Bulanan - Absensi Guru Al Yusdah</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"></script>
+<style>
+.nav-per{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav-per .lbl{font-weight:700;min-width:170px;text-align:center}
+.tw{overflow:auto;max-height:75vh;border:1px solid #cfcfd8;border-radius:8px}
+table.ab{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%}
+table.ab th,table.ab td{border-right:1px solid #cfcfd8;border-bottom:1px solid #cfcfd8;text-align:center;padding:0;height:28px;min-width:27px}
+table.ab thead th{position:sticky;background:#fff;z-index:2;font-weight:700}
+table.ab thead tr.r1 th{top:0;height:26px}table.ab thead tr.r2 th{top:26px}
+table.ab .sn{position:sticky;left:0;z-index:3;background:#fff;text-align:left;padding:0 8px;min-width:170px;max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+table.ab .no{position:sticky;left:0;min-width:30px;background:#fff;z-index:3}
+table.ab thead .sn,table.ab thead .no{z-index:4}
+table.ab .sn{left:30px}
+table.ab tbody tr:nth-child(even) td:not(.off):not(.s):not(.i):not(.a):not(.late){background:#f7f6fb}
+table.ab tbody tr:nth-child(even) .sn,table.ab tbody tr:nth-child(even) .no{background:#f7f6fb}
+td.h{color:#c0392b;font-weight:600}
+td.late{background:#ffd9a8!important;color:#9a3b00;font-weight:800}
+td.s{background:#8fd16a!important;font-weight:700}td.i{background:#7fc4f0!important;font-weight:700}
+td.a{background:#fff2a8!important;font-weight:700;color:#8a6d00}
+td.nj{background:#ececf1!important}
+td.pend{color:#b9b6c6}
+td.cell.ed{cursor:pointer}td.cell.ed:hover{outline:2px solid #7a3df0;outline-offset:-2px}
+td.off{background:#ea4335!important;color:#fff;font-weight:700;padding:0}
+td.off span{writing-mode:vertical-rl;transform:rotate(180deg);display:inline-block;padding:6px 0;white-space:nowrap;max-height:300px;overflow:hidden;text-overflow:ellipsis;letter-spacing:.5px}
+th.dh.clk{cursor:pointer}th.dh.clk:hover{background:#efe8ff}th.dh.lib{background:#ea4335!important;color:#fff}
+th.ka{background:#cfe0f3!important}th.tA{background:#ffe600!important}th.tI{background:#29b6f6!important}th.tS{background:#8bc34a!important}th.tT{background:#ffb74d!important}
+td.sum{background:#cfe0f3!important;font-weight:700;min-width:34px}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:#5b5873}.lg b{display:inline-block;min-width:20px;padding:1px 5px;border:1px solid #cfcfd8;text-align:center;margin-right:4px;border-radius:3px}
+@media print{@page{size:landscape;margin:8mm}.sb,.sb-ov,.tp,.nav-per,.act,.no-print{display:none!important}.mn{margin:0!important}body.adm{background:#fff}.pc{box-shadow:none;padding:0}.tw{max-height:none;overflow:visible;border:0}table.ab{font-size:9px}td.off,td.late,td.s,td.i,td.a,th.lib,th.ka,td.sum,th.tA,th.tI,th.tS,th.tT{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head>
+<body class="adm" data-active="rekap-bulanan" data-title="Absensi Bulanan">
+<main id="page">
+ <div class="pg-head"><span class="pg-ico"><i class="bi bi-table"></i></span><div><h1>Absensi bulanan</h1><div class="sub" id="sub">Tabel kehadiran guru per tanggal</div></div>
+  <div class="act no-print"><button class="btn btn-soft btn-sm" id="pr"><i class="bi bi-printer me-1"></i>Cetak</button><button class="btn btn-p btn-sm" id="ex"><i class="bi bi-download me-1"></i>Unduh CSV</button></div></div>
+ <div class="pc mb-3 no-print">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-2">
+   <div class="nav-per"><button class="btn btn-soft btn-sm" id="pv" aria-label="Bulan sebelumnya"><i class="bi bi-chevron-left"></i></button><span class="lbl" id="lb"></span><button class="btn btn-soft btn-sm" id="nx" aria-label="Bulan berikutnya"><i class="bi bi-chevron-right"></i></button><button class="btn btn-outline-secondary btn-sm" id="td">Bulan ini</button></div>
+   <div class="form-text m-0"><i class="bi bi-info-circle me-1"></i>Klik <b>angka tanggal</b> untuk menandai/menghapus tanggal merah. Klik <b>kotak</b> guru untuk set Sakit / Izin.</div>
+  </div>
+  <div class="lg"><span><b style="color:#c0392b">H</b>Hadir</span><span><b style="background:#ffd9a8;color:#9a3b00">H</b>Hadir terlambat</span><span><b style="background:#8fd16a">S</b>Sakit</span><span><b style="background:#7fc4f0">I</b>Izin</span><span><b style="background:#fff2a8">A</b>Alpha (jadwal ada, tidak absen)</span><span><b style="background:#ea4335;color:#fff">&nbsp;</b>Libur / tanggal merah / tidak ada jadwal</span><span><b style="background:#ececf1">&nbsp;</b>Guru tidak berjadwal hari itu</span></div>
+ </div>
+ <div class="pc"><div class="tw"><table class="ab" id="tbl"></table></div></div>
+</main>
+<script src="../config/app.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/admin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>const BASE='../';guard('admin');
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+let cur=new Date();cur.setDate(1);cur.setHours(12,0,0,0);
+let D=null,CSV=[],DAYS=[];
+async function muat(){
+ const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate();
+ $('lb').textContent=BLN[m]+' '+y;$('sub').textContent='Tabel kehadiran guru – '+BLN[m]+' '+y;
+ $('tbl').innerHTML='<tr><td class="py-4 text-muted" style="padding:20px">Memuat...</td></tr>';
+ try{D=await api('rekapBulan',{dari:ymd(new Date(y,m,1,12)),sampai:ymd(new Date(y,m,n,12))});draw()}
+ catch(e){$('tbl').innerHTML='<tr><td style="padding:20px">Gagal memuat data</td></tr>';fail(e)}}
+function draw(){
+ const y=cur.getFullYear(),m=cur.getMonth(),n=new Date(y,m+1,0).getDate(),today=D.today;
+ const G=D.guru.slice().sort((a,b)=>a.nama.localeCompare(b.nama)),gset=new Set(G.map(g=>g.id));
+ const jad=new Set(),adaJadwal={};
+ D.jadwal.forEach(j=>{if(!gset.has(j.guru_id))return;jad.add(j.guru_id+'|'+j.hari);adaJadwal[j.hari]=1});
+ const lib={};D.libur.forEach(h=>lib[h.tanggal]=h);
+ const abs={},izn={};D.absensi.forEach(a=>{if(a.jam_masuk)abs[a.guru_id+'|'+a.tanggal]=a});D.izin.forEach(z=>izn[z.guru_id+'|'+z.tanggal]=z);
+ DAYS=[];for(let d=1;d<=n;d++){const dt=new Date(y,m,d,12),k=ymd(dt),hn=HN[dt.getDay()],l=lib[k];
+  DAYS.push({d,k,hn,libur:l||null,off:!!l||!adaJadwal[hn],label:l?(l.keterangan||'Libur'):hn,clk:!!l||!!adaJadwal[hn]})}
+ let h='<thead><tr class="r1"><th colspan="2" class="no" style="min-width:200px"></th><th colspan="'+n+'" style="font-size:13px;letter-spacing:1px">'+BLN[m].toUpperCase()+' '+y+'</th><th colspan="5" class="ka">KETERANGAN</th></tr>'
+  +'<tr class="r2"><th class="no">No</th><th class="sn">Nama Guru</th>'
+  +DAYS.map(x=>`<th class="dh${x.libur?' lib':''}${x.clk?' clk':''}" data-k="${x.k}" title="${esc(x.hn+(x.libur?' – '+x.libur.keterangan:''))}">${x.d}</th>`).join('')
+  +'<th class="tA">A</th><th class="tI">I</th><th class="tS">S</th><th class="tH">H</th><th class="tT" title="Terlambat (sudah termasuk H)">T</th></tr></thead>';
+ CSV=[['No','Nama'].concat(DAYS.map(x=>x.d),['A','I','S','H','T'])];
+ let b='<tbody>';
+ G.forEach((g,gi)=>{
+  let A=0,I=0,S=0,H=0,T=0;const row=[gi+1,g.nama];
+  b+=`<tr><td class="no">${gi+1}</td><td class="sn" title="${esc(g.nama)}">${esc(g.nama)}</td>`;
+  DAYS.forEach(x=>{
+   if(x.off){ if(gi===0)b+=`<td class="off" rowspan="${G.length}" data-off="1"><span>${esc(x.label)}</span></td>`; row.push(x.libur?'L':'');return}
+   const key=g.id+'|'+x.k,a=abs[key],z=izn[key],jd=jad.has(g.id+'|'+x.hn),fut=x.k>today;
+   let c='',cls='cell',t='',ed=false;
+   if(a){const lt=/terlambat/i.test(a.status_masuk||a.status_absensi||'');c='H';H++;cls+=lt?' late':' h';if(lt){T++;t='Terlambat, masuk '+a.jam_masuk}else t='Masuk '+a.jam_masuk}
+   else if(z){c=z.jenis==='S'?'S':'I';c==='S'?S++:I++;cls+=c==='S'?' s':' i';t=(c==='S'?'Sakit':'Izin')+(z.keterangan?': '+z.keterangan:'');ed=true}
+   else if(!jd){cls+=' nj';t='Tidak ada jadwal'}
+   else if(fut){cls+=' pend'}
+   else if(x.k===today){c='·';cls+=' pend';t='Belum absen (hari ini)';ed=true}
+   else{c='A';A++;cls+=' a';t='Alpha: ada jadwal, tidak ada absen';ed=true}
+   if(!a&&jd&&fut)ed=true; // boleh set izin untuk tanggal mendatang
+   row.push(c);
+   b+=`<td class="${cls}${ed?' ed':''}" data-g="${g.id}" data-k="${x.k}"${t?` title="${esc(t)}"`:''}>${c}</td>`});
+  b+=`<td class="sum">${A}</td><td class="sum">${I}</td><td class="sum">${S}</td><td class="sum">${H}</td><td class="sum">${T}</td></tr>`;
+  row.push(A,I,S,H,T);CSV.push(row)});
+ if(!G.length)b+=`<tr><td colspan="${n+7}" style="padding:20px" class="text-muted">Belum ada guru aktif</td></tr>`;
+ $('tbl').innerHTML=h+b+'</tbody>';
+ const now=new Date();now.setDate(1);now.setHours(12,0,0,0);$('nx').disabled=cur>=now}
+$('tbl').onclick=async e=>{
+ const th=e.target.closest('th.dh'),td=e.target.closest('td.cell');
+ if(th&&th.classList.contains('clk')){const k=th.dataset.k,x=DAYS.find(z=>z.k===k);
+  if(x.libur){const r=await Swal.fire({title:'Hapus tanggal merah?',html:`<b>${esc(x.libur.keterangan||'Libur')}</b><br>${k}<br><small>Guru bisa absen lagi di tanggal ini.</small>`,icon:'question',showCancelButton:true,confirmButtonText:'Hapus libur',cancelButtonText:'Batal',confirmButtonColor:'#ea4335'});
+   if(r.isConfirmed)try{await api('deleteHoliday',{id:x.libur.id});muat()}catch(er){fail(er)}}
+  else{const r=await Swal.fire({title:'Tandai tanggal merah',text:x.hn+', '+k+'. Guru tidak bisa absen dan tidak dihitung alpha.',input:'text',inputPlaceholder:'Keterangan, mis. HUT RI / Maulid Nabi',showCancelButton:true,confirmButtonText:'Tandai libur',cancelButtonText:'Batal',inputValidator:v=>!v.trim()&&'Isi keterangan libur'});
+   if(r.isConfirmed)try{await api('addHoliday',{tanggal:k,keterangan:r.value});muat()}catch(er){fail(er)}}
+  return}
+ if(td&&td.classList.contains('ed')){const g=D.guru.find(z=>z.id===td.dataset.g),k=td.dataset.k,cur_=D.izin.find(z=>z.guru_id===g.id&&z.tanggal===k);
+  const r=await Swal.fire({title:g.nama,html:`<div class="mb-2">${k}</div><select id="sj" class="form-select mb-2"><option value="S">Sakit (S)</option><option value="I">Izin (I)</option><option value="">Kosongkan (kembali otomatis)</option></select><input id="sk" class="form-control" placeholder="Keterangan (opsional)" maxlength="100">`,
+   showCancelButton:true,confirmButtonText:'Simpan',cancelButtonText:'Batal',
+   didOpen:()=>{document.getElementById('sj').value=cur_?cur_.jenis:'S';document.getElementById('sk').value=cur_?cur_.keterangan:''},
+   preConfirm:()=>({jenis:document.getElementById('sj').value,ket:document.getElementById('sk').value})});
+  if(r.isConfirmed)try{await api('saveIzin',{guru_id:g.id,tanggal:k,jenis:r.value.jenis,keterangan:r.value.ket});muat()}catch(er){fail(er)}}};
+function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const rows=[['Absensi guru',BLN[cur.getMonth()]+' '+cur.getFullYear()],['L = libur / tanggal merah'],[]].concat(CSV);
+ const b=new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='absensi-bulanan-'+ymd(cur).slice(0,7)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('pv').onclick=()=>{cur.setMonth(cur.getMonth()-1);muat()};$('nx').onclick=()=>{cur.setMonth(cur.getMonth()+1);muat()};
+$('td').onclick=()=>{cur=new Date();cur.setDate(1);cur.setHours(12,0,0,0);muat()};
+$('pr').onclick=()=>window.print();$('ex').onclick=()=>{if(D)csv()};
+muat();</script></body></html>

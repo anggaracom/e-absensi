@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7a3df0"><title>Rekap - Absensi Guru Al Yusdah</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"></script>
+<style>.pbar{height:6px;border-radius:6px;background:#eceaf2;overflow:hidden;min-width:70px}.pbar i{display:block;height:100%;background:linear-gradient(90deg,#b66dff,#7a3df0)}
+.nav-per{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.nav-per .lbl{font-weight:700;min-width:190px;text-align:center}
+@media print{.sb,.sb-ov,.tp,.nav-per,.act,.no-print{display:none!important}.mn{margin:0}body.adm{background:#fff}.pc{box-shadow:none}}</style></head>
+<body class="adm" data-active="rekap" data-title="Rekap Kehadiran">
+<main id="page">
+ <div class="pg-head"><span class="pg-ico"><i class="bi bi-bar-chart-line-fill"></i></span><div><h1>Rekap kehadiran</h1><div class="sub" id="sub">Per minggu, bulan, atau tahun</div></div>
+  <div class="act no-print"><button class="btn btn-soft btn-sm" id="pr"><i class="bi bi-printer me-1"></i>Cetak</button><button class="btn btn-p btn-sm" id="ex"><i class="bi bi-download me-1"></i>Unduh CSV</button></div></div>
+ <div class="pc mb-3 no-print"><div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div class="btn-group seg" id="md" role="group" aria-label="Jenis rekap"><button class="btn active" data-m="minggu">Mingguan</button><button class="btn" data-m="bulan">Bulanan</button><button class="btn" data-m="tahun">Tahunan</button></div>
+  <div class="nav-per"><button class="btn btn-soft btn-sm" id="pv" aria-label="Periode sebelumnya"><i class="bi bi-chevron-left"></i></button><span class="lbl" id="lb"></span><button class="btn btn-soft btn-sm" id="nx" aria-label="Periode berikutnya"><i class="bi bi-chevron-right"></i></button><button class="btn btn-outline-secondary btn-sm" id="td">Hari ini</button></div></div></div>
+ <div class="row g-3 mb-3" id="st"></div>
+ <div class="pc mb-3"><div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2"><h2 class="m-0" id="ct">Grafik</h2><div class="d-flex gap-3 small text-muted"><span><i class="bi bi-square-fill" style="color:#7a3df0"></i> Hadir</span><span><i class="bi bi-square-fill" style="color:#fe7096"></i> Terlambat</span></div></div>
+  <div class="chart-box"><canvas id="cv" role="img" aria-label="Grafik rekap kehadiran"></canvas></div></div>
+ <div class="pc"><h2>Rekap per guru</h2><div class="table-responsive"><table class="table table-sm align-middle rtable mb-0"><thead><tr><th>Guru</th><th>Hari wajib</th><th>Hadir</th><th>Terlambat</th><th>Tidak hadir</th><th>Kehadiran</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <div class="form-text mt-2">Hari wajib = hari berjadwal dalam periode (sampai hari ini) dikurangi hari libur. Tidak hadir = hari wajib tanpa catatan absen masuk. Hari ini hanya dihitung jika guru sudah absen.</div></div>
+</main>
+<script src="../config/app.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/admin.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>const BASE='../';guard('admin');
+const $=i=>document.getElementById(i);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],BS=BLN.map(b=>b.slice(0,3));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const tgl=d=>d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear();
+let mode='minggu',anchor=new Date(),G=[],J=[],L=[],CH=null,ROWS=[],R=null,RNG=null;
+anchor.setHours(12,0,0,0);
+function range(){const a=new Date(anchor);let s,e;
+ if(mode==='minggu'){const k=(a.getDay()+6)%7;s=new Date(a);s.setDate(a.getDate()-k);e=new Date(s);e.setDate(s.getDate()+6)}
+ else if(mode==='bulan'){s=new Date(a.getFullYear(),a.getMonth(),1,12);e=new Date(a.getFullYear(),a.getMonth()+1,0,12)}
+ else{s=new Date(a.getFullYear(),0,1,12);e=new Date(a.getFullYear(),11,31,12)}
+ return {s,e}}
+function shift(n){const a=anchor;if(mode==='minggu')a.setDate(a.getDate()+7*n);else if(mode==='bulan'){a.setDate(1);a.setMonth(a.getMonth()+n)}else{a.setDate(1);a.setFullYear(a.getFullYear()+n)}}
+function label(r){return mode==='minggu'?tgl(r.s)+' \u2013 '+tgl(r.e):mode==='bulan'?BLN[r.s.getMonth()]+' '+r.s.getFullYear():'Tahun '+r.s.getFullYear()}
+async function muat(){
+ const r=range();RNG=r;$('lb').textContent=label(r);
+ const now=new Date();now.setHours(12,0,0,0);$('nx').disabled=r.e>=now;
+ $('tb').innerHTML='<tr><td colspan="6" class="text-center text-muted py-3">Memuat...</td></tr>';
+ try{R=await api('history',{dari:ymd(r.s),sampai:ymd(r.e)});hitung()}catch(e){fail(e);$('tb').innerHTML='<tr><td colspan="6" class="text-center text-muted py-3">Gagal memuat data</td></tr>'}}
+function hitung(){
+ const r=RNG,today=new Date();today.setHours(12,0,0,0);const tk=ymd(today);
+ const libur=new Set(L.map(x=>x.tanggal)),rec={};
+ R.forEach(x=>{(rec[x.guru_id]=rec[x.guru_id]||{})[x.tanggal]=x.status_absensi||'Hadir'});
+ const hs=new Map();J.forEach(j=>{const k=j.guru_id+'|'+j.hari;hs.set(k,1)});
+ ROWS=G.map(g=>{let w=0,h=0,t=0;const rg=rec[g.id]||{};
+  for(let d=new Date(r.s);d<=r.e&&d<=today;d.setDate(d.getDate()+1)){const k=ymd(d);
+   if(libur.has(k)||!hs.has(g.id+'|'+HN[d.getDay()]))continue;
+   const st=rg[k];if(k===tk&&!st)continue;w++;if(st==='Terlambat')t++;else if(st)h++}
+  const hdr=h+t,tdk=Math.max(0,w-hdr);return {nama:g.nama,w,h,t,tdk,p:w?Math.round(hdr*100/w):null}});
+ ROWS.sort((a,b)=>a.nama.localeCompare(b.nama));
+ const S=ROWS.reduce((a,x)=>({w:a.w+x.w,h:a.h+x.h,t:a.t+x.t,tdk:a.tdk+x.tdk}),{w:0,h:0,t:0,tdk:0}),pc=S.w?Math.round((S.h+S.t)*100/S.w):0;
+ $('sub').textContent=label(RNG);
+ $('st').innerHTML=[['c4','Tingkat kehadiran',S.w?pc+'%':'-','dari '+S.w+' hari wajib','bi-graph-up'],['c2','Hadir',S.h,'tepat waktu','bi-person-check'],['c3','Terlambat',S.t,'lewat batas jam masuk','bi-clock-history'],['c1','Tidak hadir',S.tdk,'tanpa catatan absen','bi-person-x']]
+  .map(x=>`<div class="col-6 col-xl-3"><div class="gc ${x[0]}"><i class="bi ${x[4]} ic"></i><div class="t">${x[1]}</div><div class="n">${x[2]}</div><div class="d">${x[3]}</div></div></div>`).join('');
+ $('tb').innerHTML=ROWS.map(x=>`<tr><td class="nm">${esc(x.nama)}</td><td data-l="Hari wajib">${x.w}</td><td data-l="Hadir">${x.h}</td><td data-l="Terlambat">${x.t}</td><td data-l="Tidak hadir">${x.tdk?`<span class="badge-st b-bad">${x.tdk}</span>`:0}</td><td data-l="Kehadiran">${x.p==null?'-':`<div class="d-flex align-items-center gap-2 justify-content-end"><div class="pbar flex-grow-1"><i style="width:${x.p}%"></i></div><b>${x.p}%</b></div>`}</td></tr>`).join('')||'<tr><td colspan="6" class="text-center text-muted py-3">Belum ada guru aktif</td></tr>';
+ grafik()}
+function grafik(){
+ const r=RNG,lb=[],h=[],t=[];
+ if(mode==='tahun'){for(let i=0;i<12;i++){lb.push(BS[i]);h.push(0);t.push(0)}
+  R.forEach(x=>{const m=+x.tanggal.slice(5,7)-1;if(x.status_absensi==='Terlambat')t[m]++;else h[m]++})}
+ else{const ix={};for(const d=new Date(r.s);d<=r.e;d.setDate(d.getDate()+1)){ix[ymd(d)]=lb.length;lb.push(mode==='minggu'?HN[d.getDay()].slice(0,3)+' '+d.getDate():String(d.getDate()));h.push(0);t.push(0)}
+  R.forEach(x=>{const i=ix[x.tanggal];if(i==null)return;if(x.status_absensi==='Terlambat')t[i]++;else h[i]++})}
+ $('ct').textContent=mode==='tahun'?'Kehadiran per bulan':'Kehadiran per hari';
+ if(CH)CH.destroy();
+ CH=new Chart($('cv'),{type:'bar',data:{labels:lb,datasets:[{label:'Hadir',data:h,backgroundColor:'#7a3df0',borderRadius:3,maxBarThickness:28},{label:'Terlambat',data:t,backgroundColor:'#fe7096',borderRadius:3,maxBarThickness:28}]},
+  options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0},grid:{color:'#f0ecf7'},border:{display:false}}}}})}
+function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const rows=[['Rekap kehadiran',label(RNG)],[],['Guru','Hari wajib','Hadir','Terlambat','Tidak hadir','Kehadiran (%)']].concat(ROWS.map(x=>[x.nama,x.w,x.h,x.t,x.tdk,x.p==null?'':x.p]));
+ const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(b);a.download='rekap-'+mode+'-'+ymd(RNG.s)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('md').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...$('md').children].forEach(x=>x.classList.toggle('active',x===b));muat()};
+$('pv').onclick=()=>{shift(-1);muat()};$('nx').onclick=()=>{shift(1);muat()};
+$('td').onclick=()=>{anchor=new Date();anchor.setHours(12,0,0,0);muat()};
+$('pr').onclick=()=>window.print();$('ex').onclick=()=>{if(R)csv()};
+(async()=>{try{G=(await api('listGuru')).filter(x=>x.status==='aktif');J=await api('listJadwal');L=await api('listHoliday')}catch(e){fail(e)}muat()})();</script></body></html>

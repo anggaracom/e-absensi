@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1b5e3b">
+  <title>Absensi Guru Al Yusdah</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"></script>
+  <style>
+    :root {
+      --p1: #10b981;
+      --p2: #1b5e3b;
+      --p-dark: #0f241e;
+      --ink: #122620;
+      --mut: #5c736b;
+      --line: #dce8e3;
+      --bgA: #f2f7f5;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bgA) !important;
+      color: var(--ink) !important;
+      overflow-x: hidden;
+    }
+
+    /* Navbar atas bergaya mobile app */
+    .mobile-nav {
+      background: linear-gradient(135deg, var(--p2) 0%, var(--p-dark) 100%) !important;
+      box-shadow: 0 4px 16px rgba(15, 36, 30, 0.14);
+      padding-top: 0.7rem;
+      padding-bottom: 0.7rem;
+    }
+
+    .mobile-nav .navbar-brand {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      margin: 0;
+    }
+
+    .guru-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      max-width: 130px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Wadah utama responsif (nyaman di HP & tetap rapi di layar lebar) */
+    .mobile-wrap {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0.9rem 0.9rem 2rem 0.9rem;
+    }
+
+    .card {
+      background: #ffffff !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 6px 20px rgba(18, 38, 32, 0.05) !important;
+    }
+
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .section-title i {
+      color: var(--p1);
+    }
+
+    /* Preview kamera responsif */
+    .cam-frame {
+      width: 100%;
+      max-width: 260px;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 14px;
+      background: #0f241e;
+      transform: scaleX(-1);
+      border: 2px solid var(--line);
+    }
+
+    /* Info GPS & Radius */
+    .status-box {
+      background: var(--bgA);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.82rem;
+    }
+
+    /* Tombol besar & mudah disentuh di layar HP */
+    .mobile-wrap .btn {
+      min-height: 46px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-g,
+    .btn-primary {
+      background: linear-gradient(90deg, #10b981 0%, #059669 100%) !important;
+      border: none !important;
+      color: #ffffff !important;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+    }
+
+    .btn-g:disabled,
+    .btn-primary:disabled {
+      opacity: 0.55;
+      box-shadow: none;
+    }
+
+    /* Jadwal & Tabel responsif */
+    .jadwal-row {
+      font-size: 0.85rem;
+      padding: 0.45rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .jadwal-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .table-responsive {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .table {
+      min-width: 360px;
+      font-size: 0.82rem;
+      margin-bottom: 0;
+    }
+
+    .table thead th {
+      background-color: var(--bgA) !important;
+      color: var(--mut) !important;
+      border-bottom: 1px solid var(--line) !important;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .table td {
+      border-color: var(--line) !important;
+      color: var(--ink) !important;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    /* Penyesuaian HP kecil */
+    @media (max-width: 380px) {
+      .mobile-wrap {
+        padding: 0.7rem 0.7rem 1.5rem 0.7rem;
+      }
+
+      .card {
+        padding: 0.85rem !important;
+        border-radius: 15px !important;
+      }
+
+      .cam-frame {
+        max-width: 220px;
+      }
+    }
+
+    /* Penyesuaian layar besar agar tetap ringkas ala mobile */
+    @media (min-width: 768px) {
+      .mobile-wrap {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar navbar-dark mobile-nav px-3">
+    <div class="container-fluid px-0 d-flex align-items-center justify-content-between" style="max-width:480px;margin:0 auto">
+      <span class="navbar-brand"><i class="bi bi-calendar-check-fill me-1"></i> Absensi Guru</span>
+      <div class="d-flex align-items-center gap-2">
+        <span class="guru-badge" id="nm"></span>
+        <button class="btn btn-sm btn-outline-light py-1 px-2" style="min-height:auto;border-radius:9px" onclick="logout()">
+          <i class="bi bi-box-arrow-right"></i> Keluar
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="mobile-wrap">
+    <div class="card p-3 mb-3 text-center">
+      <div id="tgl" class="small fw-semibold" style="color:var(--mut)"></div>
+
+      <div class="my-2">
+        <video id="vid" autoplay playsinline muted class="cam-frame"></video>
+        <div id="cmsg" class="small mt-1" style="color:var(--mut)">Mengaktifkan kamera...</div>
+      </div>
+
+      <div id="jdw" class="my-2 text-start"></div>
+      <div id="sts" class="my-2 text-start"></div>
+
+      <div class="status-box mb-3 text-start">
+        <div id="gps" class="small" style="color:var(--mut)"><i class="bi bi-geo-alt me-1"></i>Mengambil lokasi...</div>
+        <div id="rad" class="fw-bold small mt-1"></div>
+      </div>
+
+      <div class="d-flex flex-column flex-sm-row gap-2">
+        <button id="in" class="btn btn-g flex-fill" disabled>Absen Masuk</button>
+        <button id="out" class="btn btn-outline-secondary flex-fill" disabled>Absen Pulang</button>
+      </div>
+    </div>
+
+    <div class="card p-3 mb-3">
+      <div class="section-title"><i class="bi bi-clock-history"></i> Jadwal Saya</div>
+      <div id="jsaya" class="small"></div>
+    </div>
+
+    <div class="card p-3">
+      <div class="section-title"><i class="bi bi-journal-check"></i> Riwayat Saya</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Masuk</th>
+              <th>Pulang</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="../config/app.js"></script>
+  <script src="../assets/js/api.js"></script>
+  <script>
+    const BASE = '../';
+    guard('guru');
+    nm.textContent = S.nama;
+
+    let pos = null, cfg = null, st = null, jd = null, cam = false;
+    const in_ = document.getElementById('in');
+    const dist = (a, b, c, d) => {
+      const r = x => x * Math.PI / 180, k = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2;
+      return 12742000 * Math.asin(Math.sqrt(k));
+    };
+
+    async function load() {
+      const h = await api('myHistory');
+      tgl.textContent = h.hari + ', ' + h.today;
+      jd = h.jadwal;
+      jdw.innerHTML = jd
+        ? `<div class="alert alert-success py-2 px-3 mb-0 small" style="border-radius:12px">Jadwal hari ini: <b>${jd.jam_masuk} - ${jd.jam_pulang}</b></div>`
+        : `<div class="alert alert-warning py-2 px-3 mb-0 small" style="border-radius:12px">Anda tidak ada jadwal hari ini (${h.hari}). Absen tidak bisa dilakukan.</div>`;
+      jsaya.innerHTML = h.semua.map(x => `<div class="d-flex justify-content-between jadwal-row"><span>${x.hari}</span><span class="fw-semibold">${x.jam_masuk} - ${x.jam_pulang}</span></div>`).join('') || 'Belum ada jadwal. Hubungi admin.';
+      tb.innerHTML = h.rows.map(r => `<tr><td>${r.tanggal}</td><td>${r.jam_masuk}</td><td>${r.jam_pulang || '-'}</td><td>${r.status_absensi}</td></tr>`).join('') || '<tr><td colspan=4 class="text-center py-3">Belum ada data</td></tr>';
+      st = h.rows.find(r => r.tanggal === h.today) || null;
+      btns();
+    }
+
+    let busy = false;
+    function btns() {
+      const ok = pos && pos.ok && jd && cam && !busy, sdhMasuk = !!st, sdhPulang = !!(st && st.jam_pulang);
+      in_.disabled = !ok || sdhMasuk;
+      out.disabled = !ok || !sdhMasuk || sdhPulang;
+      in_.textContent = sdhMasuk ? '\u2713 Sudah Absen Masuk' : 'Absen Masuk';
+      out.textContent = sdhPulang ? '\u2713 Sudah Absen Pulang' : 'Absen Pulang';
+      in_.className = 'btn flex-fill ' + (sdhMasuk ? 'btn-success' : 'btn-g');
+      sts.innerHTML = !st ? '' : `<div class="alert alert-${st.status_absensi === 'Terlambat' ? 'warning' : 'success'} py-2 px-3 mb-0 small" style="border-radius:12px">Absen masuk pukul <b>${st.jam_masuk}</b> (${st.status_absensi})${sdhPulang ? ' &middot; pulang pukul <b>' + st.jam_pulang + '</b>' : ''}</div>`;
+    }
+
+    function foto() {
+      const w = 480, h = Math.round(w * vid.videoHeight / vid.videoWidth), c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      x.drawImage(vid, 0, 0, w, h);
+      x.fillStyle = 'rgba(0,0,0,.55)';
+      x.fillRect(0, h - 22, w, 22);
+      x.fillStyle = '#fff';
+      x.font = '13px sans-serif';
+      x.fillText(S.nama + ' | ' + new Date().toLocaleString('id-ID'), 6, h - 7);
+      return c.toDataURL('image/jpeg', 0.6).split(',')[1];
+    }
+
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+        .then(s => {
+          vid.srcObject = s;
+          vid.onloadedmetadata = () => {
+            cam = true;
+            cmsg.textContent = 'Kamera siap. Wajah harus terlihat jelas saat absen.';
+            btns();
+          };
+        })
+        .catch(() => { cmsg.textContent = 'Izin kamera ditolak. Aktifkan kamera untuk bisa absen.'; });
+    } else {
+      cmsg.textContent = 'Kamera tidak tersedia (gunakan HTTPS dan browser terbaru).';
+    }
+
+    async function go(a) {
+      if (busy || (a === 'checkin' && st) || (a === 'checkout' && (!st || st.jam_pulang))) return;
+      busy = true; btns();
+      Swal.fire({ title: 'Mengirim absensi...', text: 'Mohon tunggu, jangan tutup halaman.', allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
+      try {
+        const d = await api(a, { lat: pos.lat, lng: pos.lng, foto: foto() });
+        if (a === 'checkin') st = { tanggal: '', jam_masuk: d.jam, jam_pulang: '', status_absensi: d.status };
+        else st = Object.assign({}, st, { jam_pulang: d.jam });
+        busy = false; btns();
+        Swal.fire('Berhasil', (d.status || 'Absen pulang') + ' pukul ' + d.jam + (d.wa ? '. Bukti terkirim ke WhatsApp admin.' : ''), 'success');
+        load().catch(() => {});
+      } catch (e) {
+        busy = false;
+        if (/sudah absen/i.test(e.message)) { await load().catch(() => {}); }
+        btns(); fail(e);
+      }
+    }
+
+    in_.onclick = () => go('checkin');
+    out.onclick = () => go('checkout');
+
+    (async () => {
+      try { cfg = await api('settings'); await load(); } catch (e) { return fail(e); }
+      navigator.geolocation.getCurrentPosition(p => {
+        const lat = p.coords.latitude, lng = p.coords.longitude, d = dist(lat, lng, +cfg.latitude_sekolah, +cfg.longitude_sekolah), ok = d <= +cfg.radius_absensi;
+        pos = { lat, lng, ok };
+        gps.innerHTML = `<i class="bi bi-geo-alt-fill me-1"></i>Lat ${lat.toFixed(6)}, Lng ${lng.toFixed(6)}`;
+        rad.innerHTML = ok
+          ? `<span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Dalam radius sekolah (${Math.round(d)} m)</span>`
+          : `<span class="text-danger"><i class="bi bi-exclamation-triangle-fill me-1"></i>Di luar radius (${Math.round(d)} m dari sekolah)</span>`;
+        btns();
+      }, () => {
+        gps.innerHTML = '<i class="bi bi-geo-alt me-1"></i>Izin lokasi ditolak. Aktifkan GPS & izinkan lokasi.';
+      }, { enableHighAccuracy: true, timeout: 15000 });
+    })();
+  </script>
+</body>
+
+</html>

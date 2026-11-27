@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7a3df0"><title>Jadwal Guru - Absensi Guru Al Yusdah</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"></script></head>
+<body class="adm" data-active="jadwal" data-title="Jadwal Guru">
+<main id="page">
+<div class="pg-head"><span class="pg-ico"><i class="bi bi-calendar-week-fill"></i></span><div><h1>Jadwal Guru</h1><div class="sub">Atur hari masuk dan jam kerja tiap guru</div></div></div>
+<div class="pc mb-3"><h2>Atur jadwal per guru</h2>
+<label class="form-label" for="gs">Pilih guru</label><select id="gs" class="form-select mb-3" style="max-width:420px"></select>
+<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Hari (centang jika masuk)</th><th>Jam masuk</th><th>Jam pulang</th></tr></thead><tbody id="tb"></tbody></table></div>
+<button class="btn btn-p px-4" id="sv">Simpan jadwal</button></div>
+<div class="pc"><h2>Ringkasan jadwal semua guru</h2><div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Guru</th><th>Senin</th><th>Selasa</th><th>Rabu</th><th>Kamis</th><th>Jumat</th><th>Sabtu</th></tr></thead><tbody id="rkb"></tbody></table></div></div>
+</main>
+<script src="../config/app.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/admin.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>const BASE='../';guard('admin');const H=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];let J=[],G=[],cfg={};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=i=>document.getElementById(i);
+tb.innerHTML=H.map((h,i)=>`<tr><td><div class="form-check"><input class="form-check-input" type="checkbox" id="c${i}"><label class="form-check-label" for="c${i}">${h}</label></div></td><td><input type="time" class="form-control form-control-sm" id="m${i}" aria-label="Jam masuk ${h}"></td><td><input type="time" class="form-control form-control-sm" id="p${i}" aria-label="Jam pulang ${h}"></td></tr>`).join('');
+function isi(){const g=gs.value;H.forEach((h,i)=>{const j=J.find(x=>x.guru_id===g&&x.hari===h);$('c'+i).checked=!!j;$('m'+i).value=j?j.jam_masuk:(cfg.jam_masuk||'');$('p'+i).value=j?j.jam_pulang:(cfg.jam_pulang||'')})}
+function rk(){rkb.innerHTML=G.map(g=>`<tr><td class="fw-semibold text-nowrap">${esc(g.nama)}</td>${H.map(h=>{const j=J.find(x=>x.guru_id===g.id&&x.hari===h);return `<td class="text-nowrap">${j?esc(j.jam_masuk)+'-'+esc(j.jam_pulang):'<span class="text-muted">-</span>'}</td>`}).join('')}</tr>`).join('')||'<tr><td colspan="7" class="text-center text-muted py-3">Belum ada guru</td></tr>'}
+gs.onchange=isi;
+sv.onclick=async()=>{sv.disabled=true;try{const items=[];H.forEach((h,i)=>{if($('c'+i).checked)items.push({hari:h,jam_masuk:$('m'+i).value,jam_pulang:$('p'+i).value})});
+ await api('saveJadwal',{guru_id:gs.value,items});J=await api('listJadwal');rk();Swal.fire('Berhasil','Jadwal tersimpan','success')}catch(e){fail(e)}sv.disabled=false};
+(async()=>{try{cfg=await api('settings');G=(await api('listGuru')).filter(x=>x.status==='aktif');J=await api('listJadwal');
+ gs.innerHTML=G.map(x=>`<option value="${esc(x.id)}">${esc(x.nama)}</option>`).join('');isi();rk()}catch(e){fail(e)}})();</script></body></html>

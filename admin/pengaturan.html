@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#7a3df0"><title>Pengaturan - Absensi Guru Al Yusdah</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"><link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.12.4/dist/sweetalert2.all.min.js"></script></head>
+<body class="adm" data-active="pengaturan" data-title="Pengaturan">
+<main id="page">
+<div class="pg-head"><span class="pg-ico"><i class="bi bi-gear-fill"></i></span><div><h1>Pengaturan</h1><div class="sub">Lokasi sekolah, batas waktu, dan notifikasi WhatsApp</div></div></div>
+<div class="row g-3"><div class="col-xl-8"><div class="pc"><div class="row g-3">
+<div class="col-12"><label class="form-label" for="ns">Nama sekolah</label><input id="ns" class="form-control"></div>
+<div class="col-md-6"><label class="form-label" for="la">Latitude sekolah</label><input id="la" class="form-control" inputmode="decimal"></div>
+<div class="col-md-6"><label class="form-label" for="lo">Longitude sekolah</label><input id="lo" class="form-control" inputmode="decimal"></div>
+<div class="col-12"><button class="btn btn-soft btn-sm" id="gp"><i class="bi bi-geo-alt-fill me-1"></i>Pakai lokasi saya sekarang (saat berada di sekolah)</button><div class="form-text" id="gt"></div></div>
+<div class="col-md-6"><label class="form-label" for="ra">Radius absensi (meter)</label><input id="ra" type="number" min="1" class="form-control"></div>
+<div class="col-md-6"><label class="form-label" for="bt">Batas terlambat (menit setelah jam masuk)</label><input id="bt" type="number" min="0" class="form-control"></div>
+<div class="col-md-6"><label class="form-label" for="jm">Jam masuk default</label><input id="jm" type="time" class="form-control"></div>
+<div class="col-md-6"><label class="form-label" for="jp">Jam pulang default</label><input id="jp" type="time" class="form-control"></div>
+<div class="col-12"><div class="form-text mt-0">Jam default hanya mengisi otomatis form jadwal. Jam sebenarnya diatur per guru di menu Jadwal.</div></div>
+<div class="col-12"><label class="form-label" for="wa">Nomor WhatsApp admin (penerima bukti absen)</label><input id="wa" class="form-control" inputmode="tel" placeholder="08xxxxxxxxxx"><div class="form-text">Pengiriman butuh FONNTE_TOKEN di Script Properties (lihat README).</div></div>
+<div class="col-12"><button class="btn btn-p px-4" id="sv">Simpan pengaturan</button></div></div></div></div></div>
+</main>
+<script src="../config/app.js"></script><script src="../assets/js/api.js"></script><script src="../assets/js/admin.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>const BASE='../';guard('admin');
+const F={nama_sekolah:ns,latitude_sekolah:la,longitude_sekolah:lo,radius_absensi:ra,batas_terlambat:bt,jam_masuk:jm,jam_pulang:jp,wa_admin:wa};
+api('settings').then(c=>{for(const k in F)F[k].value=c[k]||''}).catch(fail);
+gp.onclick=()=>{gt.textContent='Mengambil lokasi...';navigator.geolocation.getCurrentPosition(p=>{la.value=p.coords.latitude.toFixed(6);lo.value=p.coords.longitude.toFixed(6);gt.textContent='Akurasi sekitar '+Math.round(p.coords.accuracy)+' m. Klik Simpan.'},()=>{gt.textContent='Izin lokasi ditolak.'},{enableHighAccuracy:true,timeout:15000})};
+sv.onclick=async()=>{sv.disabled=true;try{const d={};for(const k in F)d[k]=F[k].value;await api('saveSettings',{data:d});Swal.fire('Berhasil','Pengaturan tersimpan','success')}catch(e){fail(e)}sv.disabled=false};</script></body></html>
